@@ -21,4 +21,6 @@ comms:
   # - bs22: Native BTECH BS-22 Bluetooth PTT, with SCO audio through BlueALSA.
   # - bluealsa_xevent: BlueALSA RFCOMM XEVENT PTT with SCO audio.
   controlSource: openvlm
+  # Interface for talkgroup RTP audio. Defaults to meshNetInterface when unset.
+  # interface: br-ahwlan
 
