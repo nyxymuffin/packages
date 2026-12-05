@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=wpa_supplicant_macsec
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 # Same upstream hostap commit as OpenWrt 24.10's package/network/services/hostapd,
 # built without OpenWrt's wpad patch set: only the wired MACsec driver is needed.
@@ -72,6 +72,8 @@ define Package/wpa_supplicant_macsec/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/wpa_supplicant/wpa_supplicant $(1)/usr/sbin/wpa_supplicant_macsec
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/wpa_supplicant/wpa_cli $(1)/usr/sbin/wpa_cli_macsec
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) ./files/openmanet-macsec.init $(1)/etc/init.d/openmanet-macsec
 endef
 
 $(eval $(call BuildPackage,wpa_supplicant_macsec))
