@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=wpa_supplicant_macsec
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 # Same upstream hostap commit as OpenWrt 24.10's package/network/services/hostapd,
 # built without OpenWrt's wpad patch set: only the wired MACsec driver is needed.
