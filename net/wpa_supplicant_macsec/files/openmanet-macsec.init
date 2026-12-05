@@ -32,3 +32,9 @@ start_service() {
 		procd_close_instance
 	done
 }
+
+# Reload re-registers the instance list; procd keeps unchanged groups
+# running instead of bouncing every supplicant (which would re-key MKA).
+reload_service() {
+	start
+}
