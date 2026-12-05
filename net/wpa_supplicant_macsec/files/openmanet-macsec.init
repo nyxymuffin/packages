@@ -2,11 +2,11 @@
 # One wpa_supplicant_macsec instance per MACsec group.
 #
 # openmanetd writes /var/run/openmanet-macsec/grpN.conf (mode 0600) for
-# every enabled group, plus a "parent" file naming the batman-adv
-# interface, then runs "reload". procd compares the new instance list:
-# removed groups stop, changed configs restart (file watch), unchanged
-# ones keep running. The directory is on tmpfs, so nothing starts at
-# boot until openmanetd restores its groups.
+# every enabled group, plus grpN.ifname naming the interface it runs on
+# (the group's VLAN of bat0, e.g. bat0.3001), then runs "reload". procd
+# compares the new instance list: removed groups stop, changed configs
+# restart (file watch), unchanged ones keep running. The directory is on
+# tmpfs, so nothing starts at boot until openmanetd restores its groups.
 
 USE_PROCD=1
 START=95
@@ -17,18 +17,16 @@ PROG="/usr/sbin/wpa_supplicant_macsec"
 start_service() {
 	[ -d "$CONF_DIR" ] || return 0
 
-	local parent
-	parent="$(cat "$CONF_DIR/parent" 2>/dev/null)"
-	[ -n "$parent" ] || return 0
-
-	local conf name
+	local conf name iface
 	for conf in "$CONF_DIR"/grp*.conf; do
 		[ -f "$conf" ] || continue
 		name="$(basename "$conf" .conf)"
+		iface="$(cat "$CONF_DIR/$name.ifname" 2>/dev/null)"
+		[ -n "$iface" ] || continue
 
 		procd_open_instance "$name"
 		# -s: log to syslog (logread); -D macsec_linux: kernel MACsec.
-		procd_set_param command "$PROG" -s -D macsec_linux -i "$parent" -c "$conf"
+		procd_set_param command "$PROG" -s -D macsec_linux -i "$iface" -c "$conf"
 		procd_set_param file "$conf"
 		procd_set_param respawn ${respawn_threshold:-3600} ${respawn_timeout:-5} ${respawn_retry:-5}
 		procd_close_instance
