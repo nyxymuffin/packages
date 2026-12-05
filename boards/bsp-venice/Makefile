@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bsp-venice
-PKG_RELEASE=3
+PKG_RELEASE=4
 PKG_VERSION:=1.0
 
 PKG_LICENSE:=GPLv2
@@ -40,9 +40,6 @@ define Package/bsp-venice/install
 
 	$(INSTALL_DIR) $(1)/etc/uci-defaults/
 	$(CP) ./files/etc/uci-defaults/* $(1)/etc/uci-defaults/
-
-	$(INSTALL_DIR) $(1)/etc/ntpd.d/
-	$(CP) ./files/etc/ntpd.d/* $(1)/etc/ntpd.d
 
 	$(INSTALL_DIR) $(1)/etc/sysctl.d/
 	$(INSTALL_DATA) ./files/etc/sysctl.d/* $(1)/etc/sysctl.d/
