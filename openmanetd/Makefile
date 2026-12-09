@@ -10,7 +10,8 @@ PKG_SOURCE_URL:=https://github.com/OpenMANET/openmanetd
 PKG_SOURCE_VERSION:=main
 PKG_HASH:=skip
 
-PKG_LICENSE:=MIT
+PKG_LICENSE:=GPL-3.0
+PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Corey Wagehoft
 
 PKG_BUILD_DEPENDS:=golang/host
@@ -34,22 +35,20 @@ ifeq ($(GO_ARCH),mipsle)
   GO_PKG_TAGS:=noasm
 endif
 
-# Explicit runtime deps (correct OpenWrt syntax)
-RDEPENDS:$(PKG_NAME) += libopusfile
-
 define Package/openmanetd
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=OpenMANET Manager
   DEPENDS:=$(GO_ARCH_DEPENDS) +kmod-batman-adv +alfred +libc @IPV6 +libnl-tiny +librt \
-		+libopus +libevdev +alsa-lib +kmod-usb-core +kmod-usb-audio \
-		+kmod-sound-core +libopusfile +hidapi +libpam
+		+imbe-vocoder +libevdev +alsa-lib +kmod-usb-core +kmod-usb-audio \
+		+kmod-sound-core +hidapi +libpam
 endef
 
 define Package/openmanetd/description
 A management application for openmanetd written in Go.
 Includes:
-- comms: A multicast push-to-talk voice application written in Go using PortAudio, Opus, and evdev.
+- comms: A multicast push-to-talk voice application written in Go using
+  miniaudio, P25 IMBE (via the imbe-vocoder helper), and evdev.
 endef
 
 define Build/Configure
