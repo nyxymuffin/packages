@@ -6,8 +6,8 @@ PKG_VERSION:=1.4.0
 PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/OpenMANET/openmanetd
-PKG_SOURCE_VERSION:=main
+PKG_SOURCE_URL:=https://github.com/nyxymuffin/openmanetd
+PKG_SOURCE_VERSION:=8ade31b528ab1aa7f32f0a4e29a6614972f34231
 PKG_HASH:=skip
 
 PKG_LICENSE:=GPL-3.0
