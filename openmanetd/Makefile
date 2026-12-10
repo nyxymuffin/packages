@@ -3,16 +3,17 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=openmanetd
 
 PKG_VERSION:=1.4.0
-PKG_RELEASE:=9
+PKG_RELEASE:=10
 
 PKG_SOURCE_PROTO:=git
-# Fork-only: ESP group keying Pi test image (nyxymuffin/openmanetd test/pi-image-esp).
+# Fork-only: ESP + MIND + P25 comms Pi test image (nyxymuffin/openmanetd test/pi-image-mind).
 PKG_SOURCE_URL:=https://github.com/nyxymuffin/openmanetd
-PKG_SOURCE_VERSION:=f8feac4b52541413eb30a3d42bcfe5828a0472f2
+PKG_SOURCE_VERSION:=7be1353701a45db1af04a57b1d0d7b72034d8220
 PKG_HASH:=skip
 PKG_MIRROR_HASH:=skip
 
-PKG_LICENSE:=MIT
+PKG_LICENSE:=GPL-3.0
+PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Corey Wagehoft
 
 PKG_BUILD_DEPENDS:=golang/host
@@ -36,22 +37,20 @@ ifeq ($(GO_ARCH),mipsle)
   GO_PKG_TAGS:=noasm
 endif
 
-# Explicit runtime deps (correct OpenWrt syntax)
-RDEPENDS:$(PKG_NAME) += libopusfile
-
 define Package/openmanetd
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=OpenMANET Manager
   DEPENDS:=$(GO_ARCH_DEPENDS) +kmod-batman-adv +alfred +libc @IPV6 +libnl-tiny +librt \
-		+libopus +libevdev +alsa-lib +kmod-usb-core +kmod-usb-audio \
-		+kmod-sound-core +libopusfile +hidapi +libpam +ntpd
+		+imbe-vocoder +libevdev +alsa-lib +kmod-usb-core +kmod-usb-audio \
+		+kmod-sound-core +hidapi +libpam +ntpd
 endef
 
 define Package/openmanetd/description
 A management application for openmanetd written in Go.
 Includes:
-- comms: A multicast push-to-talk voice application written in Go using PortAudio, Opus, and evdev.
+- comms: A multicast push-to-talk voice application written in Go using
+  miniaudio, P25 IMBE (via the imbe-vocoder helper), and evdev.
 endef
 
 define Build/Configure
