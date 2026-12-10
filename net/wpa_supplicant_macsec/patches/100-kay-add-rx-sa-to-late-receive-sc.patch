@@ -1,0 +1,91 @@
+From: Nyx <hello@rosesam.pw>
+Subject: [PATCH] KaY: add the latest SAK's receive SA to late receive SCs
+
+ieee802_1x_kay_install_sak() creates receive SAs only on the receive SCs
+that exist when it runs. A peer that becomes live afterwards, for example
+a member that rejoins after a network split, gets a new receive SC on the
+key server but no receive SA, so its traffic is dropped while MKA reports
+the CA as secured. Seen with three members over a mesh: after a split and
+merge the key server's receive SC for the returning member had no SA and
+the pair stayed down until the key server's supplicant was restarted.
+
+When a live peer's receive SC is created on the principal participant,
+add an SA for each SAK marked rx_latest, as install_sak would have.
+
+--- a/src/pae/ieee802_1x_kay.c	2026-12-05 10:49:33.458266915 -0600
++++ b/src/pae/ieee802_1x_kay.c	2026-12-05 10:49:33.466424985 -0600
+@@ -609,6 +609,11 @@
+ }
+ 
+ 
++static void ieee802_1x_kay_rxsc_add_latest_sa(
++	struct ieee802_1x_mka_participant *participant,
++	struct receive_sc *rxsc);
++
++
+ /**
+  * ieee802_1x_kay_create_live_peer
+  */
+@@ -639,6 +644,7 @@
+ 	}
+ 	dl_list_add(&participant->live_peers, &peer->list);
+ 	dl_list_add(&participant->rxsc_list, &rxsc->list);
++	ieee802_1x_kay_rxsc_add_latest_sa(participant, rxsc);
+ 
+ 	wpa_printf(MSG_DEBUG, "KaY: Live peer created");
+ 	ieee802_1x_kay_dump_peer(peer);
+@@ -705,6 +711,7 @@
+ 	dl_list_add_tail(&participant->live_peers, &peer->list);
+ 
+ 	dl_list_add(&participant->rxsc_list, &rxsc->list);
++	ieee802_1x_kay_rxsc_add_latest_sa(participant, rxsc);
+ 
+ 	return peer;
+ }
+@@ -2902,6 +2909,46 @@
+ }
+ 
+ 
++/*
++ * Give a receive SC that was created after the latest SAK was installed an
++ * SA for that SAK. ieee802_1x_kay_install_sak() only walks the receive SCs
++ * that exist when it runs, so a peer that joins or rejoins afterwards (for
++ * example a member returning after a network split) never gets a receive SA
++ * on the key server, and its traffic is dropped although MKA reports the CA
++ * as secured.
++ */
++static void ieee802_1x_kay_rxsc_add_latest_sa(
++	struct ieee802_1x_mka_participant *participant,
++	struct receive_sc *rxsc)
++{
++	struct ieee802_1x_kay *kay = participant->kay;
++	struct data_key *sa_key;
++	struct receive_sa *rxsa;
++
++	if (participant != ieee802_1x_kay_get_principal_participant(kay))
++		return;
++
++	dl_list_for_each(sa_key, &participant->sak_list, struct data_key,
++			 list) {
++		if (!sa_key->rx_latest || lookup_rxsa_by_an(rxsc, sa_key->an))
++			continue;
++
++		rxsa = ieee802_1x_kay_init_receive_sa(rxsc, sa_key->an, 1,
++						      sa_key);
++		if (!rxsa)
++			return;
++
++		wpa_printf(MSG_DEBUG,
++			   "KaY: Add latest SAK receive SA (an: %hhu) to late SC",
++			   sa_key->an);
++		if (secy_create_receive_sa(kay, rxsa) == 0) {
++			rxsa->in_use = true;
++			secy_enable_receive_sa(kay, rxsa);
++		}
++	}
++}
++
++
+ /**
+  * ieee802_1x_kay_create_sas -
+  */

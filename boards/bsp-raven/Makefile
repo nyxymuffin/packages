@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bsp-raven
-PKG_RELEASE=6
+PKG_RELEASE=7
 PKG_VERSION:=1.0
 
 PKG_LICENSE:=GPLv2
@@ -44,9 +44,6 @@ define Package/bsp-raven/install
 
 	$(INSTALL_DIR) $(1)/etc/config/
 	$(CP) ./files/etc/config/* $(1)/etc/config/
-
-	$(INSTALL_DIR) $(1)/etc/ntpd.d/
-	$(CP) ./files/etc/ntpd.d/* $(1)/etc/ntpd.d/
 
 	$(INSTALL_DIR) $(1)/etc/hotplug.d/iface/
 	$(CP) ./files/hotplug.d/iface/* $(1)/etc/hotplug.d/iface/
