@@ -1,4 +1,8 @@
 logLevel: info
+# Local agent socket: a root-only Unix socket an on-box agent uses for the
+# API without the admin password.
+auth:
+  agentSocket: /var/run/openmanetd/agent.sock
 gnss:
   enable: true
   sendAsExternalGNSSSource:
