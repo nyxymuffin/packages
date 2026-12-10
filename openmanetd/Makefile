@@ -3,12 +3,12 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=openmanetd
 
 PKG_VERSION:=1.4.0
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 
 PKG_SOURCE_PROTO:=git
-# Fork-only: combined Pi test image (nyxymuffin/openmanetd test/pi-image-1.8.1).
+# Fork-only: ESP group keying Pi test image (nyxymuffin/openmanetd test/pi-image-esp).
 PKG_SOURCE_URL:=https://github.com/nyxymuffin/openmanetd
-PKG_SOURCE_VERSION:=e09b5abb36f15e7f058eb514a1799c68034820b5
+PKG_SOURCE_VERSION:=68503451e14ed725ad4ba09955d793578a21d557
 PKG_HASH:=skip
 PKG_MIRROR_HASH:=skip
 
