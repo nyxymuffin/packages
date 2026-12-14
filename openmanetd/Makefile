@@ -3,12 +3,12 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=openmanetd
 
 PKG_VERSION:=1.4.0
-PKG_RELEASE:=14
+PKG_RELEASE:=15
 
 PKG_SOURCE_PROTO:=git
 # Fork-only: MIND + ESP fixes test image with the ESP fail-closed fixes (nyxymuffin/openmanetd fix/esp-fail-closed).
 PKG_SOURCE_URL:=https://github.com/nyxymuffin/openmanetd
-PKG_SOURCE_VERSION:=b52dce66373314e97fa2c6ea36fcae67ba1985de
+PKG_SOURCE_VERSION:=0fcf6da762fb2efa4eeb8241ca6566fad21c28ce
 PKG_HASH:=skip
 PKG_MIRROR_HASH:=skip
 
