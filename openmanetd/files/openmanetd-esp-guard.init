@@ -1,0 +1,25 @@
+#!/bin/sh /etc/rc.common
+# Boot guard for the ESP group: blocks mesh IP traffic to and from mesh
+# nodes before the network comes up, so nothing crosses the radio in clear
+# between boot and openmanetd's ESP daemon start. The daemon replaces the
+# guard with its own policies once it runs. If ESP never starts the guard
+# stays (fail-closed); turning the group off in Settings > Groups removes it.
+# It does nothing when no group is enabled.
+#
+# After boot (START=10: kmodloader has loaded the xfrm modules) and before
+# network (START=20).
+
+START=19
+
+PROG="/usr/bin/openmanetd"
+CONF="/etc/openmanetd/config.yml"
+
+boot() {
+	"$PROG" esp-guard --config "$CONF" 2>&1 | logger -t openmanetd-esp-guard
+}
+
+# Only at boot: installed again under a running daemon, which has already
+# removed it once, the guard would stay beside the daemon's policies.
+start() {
+	:
+}
